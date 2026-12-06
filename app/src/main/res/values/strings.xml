@@ -89,13 +89,13 @@
 	<string name="pref_arrows_up_down_summary">Allow swiping the OK key up/down to filter suggestions or move the text cursor vertically.</string>
 	<string name="pref_auto_capitals_after_newline">Automatically Capitalize Every Line</string>
 	<string name="pref_auto_capitals_after_newline_summary">Start every line with a capital letter, even if it is in the middle of a sentence.</string>
-	<string name="pref_auto_mind_reading">Mind Reading</string>
-	<string name="pref_auto_mind_reading_summary">Configure next-word predictions. (On low-end devices, this function may cause typing lag and may drain the battery faster)</string>
-	<string name="pref_auto_mind_reading_guess">Next-Word Predictions</string>
-	<string name="pref_auto_mind_reading_guess_summary">Show next-word predictions before you start typing. (Not available in all languages)</string>
-	<string name="pref_auto_mind_reading_complete">Autocomplete</string>
-	<string name="pref_auto_mind_reading_complete_summary">Show word completions after you type the first letter. (Not available in all languages)</string>
-	<string name="pref_auto_mind_reading_in_all_fields">Enable in All Text Fields</string>
+	<string name="pref_auto_mind_reading">Suggestions</string>
+	<string name="pref_auto_mind_reading_summary">Word suggestions while typing and the next word after a space</string>
+	<string name="pref_auto_mind_reading_guess">Next word</string>
+	<string name="pref_auto_mind_reading_guess_summary">Suggest the likely next word after a space. Tap to insert it.</string>
+	<string name="pref_auto_mind_reading_complete">Complete from the first key</string>
+	<string name="pref_auto_mind_reading_complete_summary">After the first key press, suggest whole words based on the previous ones</string>
+	<string name="pref_auto_mind_reading_in_all_fields">In all text fields</string>
 	<string name="pref_auto_mind_reading_in_all_fields_summary">Some apps may request no word predictions in specific text fields. This option ignores such app requests, and enables predictions in all text fields.</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last">Show Auto-Completions Last</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last_summary_on">Show the possible completions at the end of the suggestion list.</string>
@@ -390,6 +390,9 @@
 	<string name="bt9_download">Download</string>
 	<string name="bt9_not_now">Not now</string>
 	<string name="bt9_dictionary_tap_to_download">⬇ %1$s: no dictionary (%2$s). Tap here to download</string>
-	<string name="bt9_qwerty_suggestions">Word suggestions on QWERTY</string>
-	<string name="bt9_qwerty_suggestions_summary">Suggest words while typing and the next word after a space. Tap a suggestion to insert it.</string>
+	<string name="bt9_qwerty_suggestions">Word suggestions</string>
+	<string name="bt9_qwerty_suggestions_summary">Suggest words while typing and the next word after a space. Tap to insert it.</string>
+	<string name="bt9_suggestions_qwerty">QWERTY</string>
+	<string name="bt9_suggestions_t9">T9</string>
+	<string name="bt9_suggestions_common">General</string>
 </resources>

@@ -71,15 +71,20 @@ public abstract class TypingHandler extends KeyPadHandler {
 	}
 
 
+	/** BestT9keyboard: true while handling a tap on the suggestion bar, false for the OK/Enter key. */
+	protected boolean isSuggestionTap = false;
+
 	private void onSuggestionTap() {
 		if (!acceptQwertySuggestion()) {
-			onOK();
+			isSuggestionTap = true;
+			try { onOK(); } finally { isSuggestionTap = false; }
 		}
 	}
 
 	private void onSuggestionLongTap() {
 		if (!acceptQwertySuggestion()) {
-			onOK(KeyEvent.KEYCODE_UNKNOWN);
+			isSuggestionTap = true;
+			try { onOK(KeyEvent.KEYCODE_UNKNOWN); } finally { isSuggestionTap = false; }
 		}
 	}
 
@@ -526,6 +531,11 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 */
 	protected boolean onNumber(int key, boolean hold, int repeat) {
 		suggestionOps.cancelDelayedAccept();
+
+		// BestT9keyboard: next-word guesses are only hints, typing ignores them
+		if (suggestionOps.containsOnlyGuesses()) {
+			suggestionOps.set(null);
+		}
 
 		hold = hold && settings.getHoldToType();
 		String[] surroundingChars = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);

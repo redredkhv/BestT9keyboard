@@ -81,7 +81,8 @@ public class MainSettingsScreen extends BaseScreenFragment {
 		ArrayList<Preference> screens = new ArrayList<>(Arrays.asList(
 			findPreference("screen_appearance"),
 			findPreference("screen_keypad"),
-			findPreference("screen_languages")
+			findPreference("screen_languages"),
+			findPreference("screen_mind_reading") // BestT9keyboard
 		));
 
 		for (Preference goToScreen : screens) {

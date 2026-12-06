@@ -81,7 +81,9 @@ public abstract class HotkeyHandler extends CommandHandler {
 		suggestionOps.cancelDelayedAccept();
 		stopWaitingForSpaceTrimKey();
 
-		if (suggestionOps.containsOnlyGuesses()) {
+		if (suggestionOps.containsOnlyGuesses() && !isSuggestionTap) {
+			suggestionOps.set(null); // BestT9keyboard: OK/Enter works as usual, a guess is inserted only by tapping it
+		} else if (suggestionOps.containsOnlyGuesses()) {
 			onAcceptSuggestionManually(suggestionOps.acceptCurrent(), fromKey);
 			return true;
 		} else if (!suggestionOps.isEmpty()) {

@@ -281,9 +281,7 @@ abstract public class SuggestionHandler extends TypingHandler {
 
 		suggestionOps.cancelDelayedAccept();
 		suggestionOps.addGuesses(guesses);
-		if (!settings.getMindReadingSortPredictionsLast()) {
-			appHacks.setComposingText(guesses.get(0));
-		}
+		// BestT9keyboard: a guess is only a hint and goes in the text only when tapped
 
 		return true;
 	}
@@ -299,6 +297,6 @@ abstract public class SuggestionHandler extends TypingHandler {
 
 	@Override
 	protected boolean shouldAcceptGuessesOnNumber(int number) {
-		return number == 0 && !mLanguage.hasLettersOnAllKeys() && suggestionOps.containsOnlyGuesses();
+		return false; // BestT9keyboard: guesses are inserted only by tapping them
 	}
 }

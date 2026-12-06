@@ -1,28 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- BestT9keyboard: all word suggestions in one place (formerly "Mind Reading") -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" android:orderingFromXml="true">
-	<SwitchPreferenceCompat
-		android:defaultValue="false"
-		android:key="auto_mind_reading_guess"
-		android:summary="@string/pref_auto_mind_reading_guess_summary"
-		android:title="@string/pref_auto_mind_reading_guess" />
+	<PreferenceCategory android:title="@string/bt9_suggestions_qwerty" android:key="category_bt9_suggestions_qwerty">
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:key="pref_bt9_qwerty_suggestions"
+			android:title="@string/bt9_qwerty_suggestions"
+			android:summary="@string/bt9_qwerty_suggestions_summary" />
+	</PreferenceCategory>
 
-	<SwitchPreferenceCompat
-		android:defaultValue="false"
-		android:key="auto_mind_reading_complete"
-		android:summary="@string/pref_auto_mind_reading_complete_summary"
-		android:title="@string/pref_auto_mind_reading_complete" />
+	<PreferenceCategory android:title="@string/bt9_suggestions_t9" android:key="category_bt9_suggestions_t9">
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:key="auto_mind_reading_guess"
+			android:summary="@string/pref_auto_mind_reading_guess_summary"
+			android:title="@string/pref_auto_mind_reading_guess" />
 
-	<SwitchPreferenceCompat
-		android:defaultValue="true"
-		android:key="auto_mind_reading_sort_predictions_last"
-		android:dependency="auto_mind_reading_complete"
-		android:title="@string/pref_auto_mind_reading_sort_predictions_last"
-		android:summaryOn="@string/pref_auto_mind_reading_sort_predictions_last_summary_on"
-		android:summaryOff="@string/pref_auto_mind_reading_sort_predictions_last_summary_off" />
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:key="auto_mind_reading_complete"
+			android:summary="@string/pref_auto_mind_reading_complete_summary"
+			android:title="@string/pref_auto_mind_reading_complete" />
+	</PreferenceCategory>
 
-	<SwitchPreferenceCompat
-		android:defaultValue="false"
-		android:key="auto_mind_reading_in_all_fields"
-		android:title="@string/pref_auto_mind_reading_in_all_fields"
-		android:summary="@string/pref_auto_mind_reading_in_all_fields_summary" />
+	<PreferenceCategory android:title="@string/bt9_suggestions_common" android:key="category_bt9_suggestions_common">
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:key="auto_mind_reading_in_all_fields"
+			android:title="@string/pref_auto_mind_reading_in_all_fields"
+			android:summary="@string/pref_auto_mind_reading_in_all_fields_summary" />
+	</PreferenceCategory>
 </PreferenceScreen>

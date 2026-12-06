@@ -23,6 +23,12 @@
 		app:title="@string/pref_choose_languages" />
 
 	<Preference
+		app:fragment="io.github.sspanak.tt9.preferences.screens.mindReading.MindReadingScreen"
+		app:key="screen_mind_reading"
+		app:title="@string/pref_auto_mind_reading"
+		app:summary="@string/pref_auto_mind_reading_summary" />
+
+	<Preference
 		app:fragment="io.github.sspanak.tt9.preferences.KeyPadScreen"
 		app:key="screen_keypad"
 		app:title="@string/pref_category_keypad" />

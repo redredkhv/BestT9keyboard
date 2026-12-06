@@ -48,6 +48,10 @@ The hyphen between letters is not typed: Russian "из-за" is 4-3-3-2. Common 
 - **Russian on QWERTY**: hold "е" for "ё", hold "ь" for "ъ".
 - **Korean (2-set, 두벌식)**: letters are combined into syllables automatically: ㅎ + ㅏ + ㄴ = 한. ⌫ deletes the last letter inside a syllable.
 - Number-only fields (e.g. phone numbers) open the digits and symbols right away.
+- **Word suggestions** (English and Russian): from the second letter, matching words appear above the keys. Tap one to insert it with a space. Space, period and Enter keep what you typed.
+
+## Suggestions
+Settings → "Suggestions". Turn on word suggestions on QWERTY and the next word after a space, separately for QWERTY and T9. The next word is based on what you usually write and gets better over time. A suggestion goes into the text only when you tap it.
 
 ## Korean Cheonjiin (천지인)
 The Korean keypad layout. Vowels are built from ㅣ, ㆍ, ㅡ (keys 1–3): ㅣ + ㆍ = ㅏ. Consonants are on keys 4–9 and 0. The spacebar is in the right column.

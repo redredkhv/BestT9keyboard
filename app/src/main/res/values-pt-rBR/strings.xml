@@ -298,7 +298,6 @@
 	<string name="edit_word_not_available_in_language">Não é possível editar palavras neste idioma.</string>
 	<string name="dictionary_import_raise_import_limits">Aumentar restrições de importação</string>
 	<string name="dictionary_import_cancel">Cancelar importação</string>
-	<string name="pref_auto_mind_reading">Leitura de mentes</string>
 	<string name="accessibility_key_right">Seta para a direita</string>
 	<string name="accessibility_mode_123">números</string>
 	<string name="accessibility_mode_predictive">%1$s – texto preditivo</string>
@@ -314,14 +313,9 @@
 	<string name="function_txt_cut">Cortar</string>
 	<string name="function_txt_copy">Copiar</string>
 	<string name="accessibility_key_left">Seta para a esquerda</string>
-	<string name="pref_auto_mind_reading_complete_summary">Mostrar conclusões de palavras após digitar a primeira letra. (Não disponível em todos os idiomas)</string>
 	<string name="pref_auto_mind_reading_in_all_fields_summary">Alguns aplicativos podem solicitar que previsões de palavras não sejam exibidas em determinados campos de texto. Esta opção ignora essas solicitações e ativa as previsões em todos os campos de texto.</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last">Mostrar autocompletar por último</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last_summary_on">Mostrar possíveis conclusões no final da lista de sugestões.</string>
-	<string name="pref_auto_mind_reading_summary">Configurar previsões da próxima palavra. (Em dispositivos menos potentes, esta função pode causar atraso na digitação e consumir a bateria mais rapidamente)</string>
-	<string name="pref_auto_mind_reading_guess">Previsões da próxima palavra</string>
-	<string name="pref_auto_mind_reading_guess_summary">Mostrar previsões da próxima palavra antes de começar a digitar. (Não disponível em todos os idiomas)</string>
-	<string name="pref_auto_mind_reading_complete">Autocompletar</string>
 	<string name="pref_auto_mind_reading_in_all_fields">Ativar em todos os campos de texto</string>
 	<string name="pref_category_unfolded_appearance">Aparência no modo aberto</string>
 	<string name="pref_category_unfolded_appearance_summary">Configura a aparência quando o dispositivo está aberto.</string>

@@ -291,7 +291,7 @@
 	<string name="edit_word_not_available_in_language">Редактирование слов в этом языке невозможно.</string>
 	<string name="dictionary_import_raise_import_limits">Увеличить ограничения импорта</string>
 	<string name="dictionary_import_cancel">Отменить импорт</string>
-	<string name="pref_auto_mind_reading">Чтение мыслей</string>
+	<string name="pref_auto_mind_reading">Подсказки</string>
 	<string name="accessibility_key_right">Стрелка вправо</string>
 	<string name="accessibility_mode_123">числа</string>
 	<string name="accessibility_mode_predictive">%1$s – режим подсказки</string>
@@ -307,15 +307,15 @@
 	<string name="function_txt_cut">Вырезать</string>
 	<string name="function_txt_copy">Копировать</string>
 	<string name="accessibility_key_left">Стрелка влево</string>
-	<string name="pref_auto_mind_reading_complete_summary">Показывать варианты завершения слов после ввода первой буквы. (Не для всех языков)</string>
+	<string name="pref_auto_mind_reading_complete_summary">После первого нажатия предлагать целые слова с учётом предыдущих</string>
 	<string name="pref_auto_mind_reading_in_all_fields_summary">Некоторые приложения могут запрашивать отключение подсказок слов в отдельных текстовых полях. Эта настройка игнорирует такие запросы и включает подсказки во всех текстовых полях.</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last">Показывать автодополнения последними</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last_summary_on">Показывать возможные дополнения в конце списка подсказок.</string>
-	<string name="pref_auto_mind_reading_summary">Настроить предсказания следующего слова. (На менее производительных устройствах эта функция может замедлять ввод и быстрее разряжать батарею)</string>
-	<string name="pref_auto_mind_reading_guess">Предсказание следующего слова</string>
-	<string name="pref_auto_mind_reading_guess_summary">Показывать предсказания следующего слова до начала ввода. (Не для всех языков)</string>
-	<string name="pref_auto_mind_reading_complete">Автодополнение</string>
-	<string name="pref_auto_mind_reading_in_all_fields">Включить во всех текстовых полях</string>
+	<string name="pref_auto_mind_reading_summary">Подсказки слов при наборе и следующее слово после пробела</string>
+	<string name="pref_auto_mind_reading_guess">Следующее слово</string>
+	<string name="pref_auto_mind_reading_guess_summary">После пробела предлагать вероятное следующее слово. Вставляется касанием.</string>
+	<string name="pref_auto_mind_reading_complete">Дополнение с первой клавиши</string>
+	<string name="pref_auto_mind_reading_in_all_fields">Во всех текстовых полях</string>
 	<string name="pref_category_unfolded_appearance">Вид в развернутом режиме</string>
 	<string name="pref_category_unfolded_appearance_summary">Настройка внешнего вида в развернутом режиме.</string>
 	<string name="pref_predict_top_words">Запоминать часто используемые слова</string>
@@ -338,6 +338,9 @@
 	<string name="bt9_download">Скачать</string>
 	<string name="bt9_not_now">Не сейчас</string>
 	<string name="bt9_dictionary_tap_to_download">⬇ %1$s: словарь не загружен (%2$s). Нажмите здесь, чтобы скачать</string>
-	<string name="bt9_qwerty_suggestions">Подсказки слов на QWERTY</string>
-	<string name="bt9_qwerty_suggestions_summary">Предлагать слова при наборе и следующее слово после пробела. Слово вставляется касанием.</string>
+	<string name="bt9_qwerty_suggestions">Подсказки слов</string>
+	<string name="bt9_qwerty_suggestions_summary">Предлагать слова при наборе и следующее слово после пробела. Вставляется касанием.</string>
+	<string name="bt9_suggestions_qwerty">QWERTY</string>
+	<string name="bt9_suggestions_t9">Т9</string>
+	<string name="bt9_suggestions_common">Общие</string>
 </resources>

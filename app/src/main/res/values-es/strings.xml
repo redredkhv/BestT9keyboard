@@ -291,7 +291,6 @@
 	<string name="edit_word_not_available_in_language">No es posible editar palabras en este idioma.</string>
 	<string name="dictionary_import_raise_import_limits">Aumentar restricciones de importación</string>
 	<string name="dictionary_import_cancel">Cancelar importación</string>
-	<string name="pref_auto_mind_reading">Lectura de mente</string>
 	<string name="accessibility_key_right">Flecha derecha</string>
 	<string name="accessibility_mode_123">números</string>
 	<string name="accessibility_mode_predictive">%1$s – texto predictivo</string>
@@ -307,14 +306,9 @@
 	<string name="function_txt_cut">Cortar</string>
 	<string name="function_txt_copy">Copiar</string>
 	<string name="accessibility_key_left">Flecha izquierda</string>
-	<string name="pref_auto_mind_reading_complete_summary">Mostrar completaciones de palabras después de escribir la primera letra. (No disponible en todos los idiomas)</string>
 	<string name="pref_auto_mind_reading_in_all_fields_summary">Algunas aplicaciones pueden solicitar que no se muestren predicciones de palabras en determinados campos de texto. Esta opción ignora esas solicitudes y activa las predicciones en todos los campos de texto.</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last">Mostrar autocompletados al final</string>
 	<string name="pref_auto_mind_reading_sort_predictions_last_summary_on">Mostrar las posibles completaciones al final de la lista de sugerencias.</string>
-	<string name="pref_auto_mind_reading_summary">Configurar las predicciones de la siguiente palabra. (En dispositivos menos potentes, esta función puede ralentizar la escritura y agotar la batería más rápido)</string>
-	<string name="pref_auto_mind_reading_guess">Predicciones de la siguiente palabra</string>
-	<string name="pref_auto_mind_reading_guess_summary">Mostrar predicciones de la siguiente palabra antes de empezar a escribir. (No disponible en todos los idiomas)</string>
-	<string name="pref_auto_mind_reading_complete">Autocompletado</string>
 	<string name="pref_auto_mind_reading_in_all_fields">Activar en todos los campos de texto</string>
 	<string name="pref_category_unfolded_appearance">Apariencia en modo desplegado</string>
 	<string name="pref_category_unfolded_appearance_summary">Configura la apariencia cuando el dispositivo está desplegado.</string>
