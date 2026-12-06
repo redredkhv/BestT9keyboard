@@ -42,7 +42,7 @@ The hyphen between letters is not typed: Russian "из-за" is 4-3-3-2. Common 
 3. Press "+".
 4. Switch back to T9.
 
-Faster: if T9 suggests the wrong word, hold "+" (edit word), fix the letters and press OK. The corrected word is saved to the dictionary automatically.
+Faster: if T9 suggests the wrong word, hold "+". The word opens in ABC: add, delete or change letters, it can become longer or shorter. Space or OK saves it to the dictionary and returns to T9.
 
 If the word is already in the dictionary, "+" moves it to the top of the suggestions instead. The result is shown above the keys. "Added words" lists only the words that were not in the dictionary.
 

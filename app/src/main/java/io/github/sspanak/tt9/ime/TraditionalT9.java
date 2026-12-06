@@ -193,6 +193,7 @@ public class TraditionalT9 extends PremiumHandler {
 
 	@Override
 	protected void onStop() {
+		cancelWordEdit(); // BestT9keyboard: another field, do not save anything there
 		stopVoiceInput();
 		onFinishTyping(true);
 		statusBar.setText(mInputMode);

@@ -140,6 +140,65 @@ abstract public class CommandHandler extends TextEditingHandler {
 	// ---------------- /BestT9keyboard ----------------
 
 
+	// ---------------- BestT9keyboard: editing a word ----------------
+	// Holding "+" opens the word in ABC, where letters can be added, changed or deleted freely. Space or
+	// OK (or switching back from ABC) saves the word to the dictionary and returns to the previous mode.
+	private int wordEditReturnMode = -1;
+
+	public boolean isWordEditActive() {
+		return wordEditReturnMode >= 0 && InputModeKind.isABC(mInputMode);
+	}
+
+	public boolean startWordEdit() {
+		if (!allowedInputModes.contains(InputMode.MODE_ABC)) {
+			return false;
+		}
+		final int returnMode = InputModeKind.isABC(mInputMode) ? InputMode.MODE_PREDICTIVE : mInputMode.getId();
+		if (!InputModeKind.isABC(mInputMode)) {
+			setInputMode(InputMode.MODE_ABC);
+		}
+		wordEditReturnMode = allowedInputModes.contains(returnMode) ? returnMode : InputMode.MODE_PREDICTIVE;
+		showTemporaryStatus(getString(R.string.bt9_edit_word_hint));
+		return true;
+	}
+
+	public void finishWordEdit() {
+		if (wordEditReturnMode >= 0) {
+			setInputMode(wordEditReturnMode); // saves the word, see setInputMode()
+		}
+	}
+
+	public void cancelWordEdit() {
+		wordEditReturnMode = -1;
+	}
+
+	/** Saves the word at the cursor to the dictionary; if it is already there, moves it up. */
+	protected void learnEditedWord() {
+		final io.github.sspanak.tt9.languages.Language language = mLanguage;
+		if (language == null || language.isTranscribed()) {
+			return;
+		}
+
+		final String word = textField.getSurroundingWord(language);
+		if (word.length() < 2) {
+			return;
+		}
+
+		io.github.sspanak.tt9.db.DataStore.put(result -> {
+			if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_SUCCESS) {
+				new android.os.Handler(android.os.Looper.getMainLooper()).post(
+					() -> showTemporaryStatus(getString(R.string.add_word_success, word))
+				);
+			} else if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_WORD_EXISTS) {
+				try {
+					io.github.sspanak.tt9.db.DataStore.makeTopWord(language, word, language.getDigitSequenceForWord(word));
+				} catch (Exception ignored) {}
+			}
+		}, language, word, true);
+	}
+	// ---------------- /BestT9keyboard ----------------
+
+
 	public void setInputMode(int modeId) {
 		if (!allowedInputModes.contains(modeId) && modeId != InputMode.MODE_RECOMPOSING) {
 			return;
@@ -148,6 +207,12 @@ abstract public class CommandHandler extends TextEditingHandler {
 		suggestionOps.cancelDelayedAccept();
 		mInputMode.onAcceptSuggestion(suggestionOps.acceptIncomplete());
 		resetKeyRepeat();
+
+		// BestT9keyboard: leaving ABC after editing a word saves the word
+		if (wordEditReturnMode >= 0 && modeId != InputMode.MODE_ABC) {
+			wordEditReturnMode = -1;
+			learnEditedWord();
+		}
 
 		mInputMode = InputMode.getInstance(settings, mLanguage, inputType, textField, modeId);
 		determineTextCase();

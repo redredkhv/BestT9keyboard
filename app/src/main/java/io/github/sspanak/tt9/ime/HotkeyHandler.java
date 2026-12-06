@@ -62,6 +62,10 @@ public abstract class HotkeyHandler extends CommandHandler {
 	protected boolean onNumber(int key, boolean hold, int repeat) {
 		stopWaitingForSpaceTrimKey();
 
+		if (key == 0 && !hold && isWordEditActive()) { // BestT9keyboard: space saves the edited word, then types a space in T9
+			finishWordEdit();
+		}
+
 		if (hold && onHotkey(-Key.numberToCode(settings, key), false, false)) {
 			return true;
 		}
@@ -78,6 +82,10 @@ public abstract class HotkeyHandler extends CommandHandler {
 	protected boolean onOK(int fromKey) {
 		finishQwertyComposing(); // BestT9keyboard
 		clearQwertySuggestions(); // BestT9keyboard: Enter works as usual, suggestions are inserted only by tapping them
+		if (isWordEditActive() && !isSuggestionTap) { // BestT9keyboard: OK saves the edited word and returns to T9
+			finishWordEdit();
+			return true;
+		}
 		suggestionOps.cancelDelayedAccept();
 		stopWaitingForSpaceTrimKey();
 
@@ -120,38 +128,6 @@ public abstract class HotkeyHandler extends CommandHandler {
 		}
 
 		return actionPerformed;
-	}
-
-
-	/**
-	 * BestT9keyboard: a word corrected letter by letter (the edit word function) is what the user
-	 * meant, so it is saved to the dictionary without pressing "+" again. A word that is already in
-	 * the dictionary is moved up instead.
-	 */
-	private void learnEditedWord() {
-		final io.github.sspanak.tt9.languages.Language language = mLanguage;
-		if (language == null || language.isTranscribed()) {
-			return;
-		}
-
-		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-			final String word = textField.getSurroundingWord(language);
-			if (word.length() < 2) {
-				return;
-			}
-
-			io.github.sspanak.tt9.db.DataStore.put(result -> {
-				if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_SUCCESS) {
-					new android.os.Handler(android.os.Looper.getMainLooper()).post(
-						() -> showTemporaryStatus(getString(io.github.sspanak.tt9.R.string.add_word_success, word))
-					);
-				} else if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_WORD_EXISTS) {
-					try {
-						io.github.sspanak.tt9.db.DataStore.makeTopWord(language, word, language.getDigitSequenceForWord(word));
-					} catch (Exception ignored) {}
-				}
-			}, language, word, true);
-		});
 	}
 
 

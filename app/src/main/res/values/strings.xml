@@ -396,4 +396,5 @@
 	<string name="bt9_suggestions_t9">T9</string>
 	<string name="bt9_suggestions_common">General</string>
 	<string name="bt9_add_word_exists_moved_up">\"%1$s\" is already in the dictionary. It will be suggested first from now on.</string>
+	<string name="bt9_edit_word_hint">Fix the word letter by letter. Space or OK saves it</string>
 </resources>
