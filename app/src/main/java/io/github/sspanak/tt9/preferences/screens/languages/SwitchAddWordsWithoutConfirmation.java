@@ -36,6 +36,7 @@ public class SwitchAddWordsWithoutConfirmation extends SwitchPreferenceCompat {
 	private void init(Context context) {
 		setKey(NAME);
 		setTitle(R.string.add_word_no_confirmation);
+		setDefaultValue(true); // BestT9keyboard
 		setVisible(!new SettingsStore(context).isMainLayoutStealth());
 	}
 }

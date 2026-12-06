@@ -16,7 +16,7 @@ public class SettingsAddedWords extends BaseSettings {
 	}
 
 	public boolean getAddWordsNoConfirmation() {
-		return prefs.getBoolean(SwitchAddWordsWithoutConfirmation.NAME, false);
+		return prefs.getBoolean(SwitchAddWordsWithoutConfirmation.NAME, true); // BestT9keyboard: "+" is explicit enough, the result is shown on the keyboard
 	}
 
 	public boolean getRaiseImportLimits() {
