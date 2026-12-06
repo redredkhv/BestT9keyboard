@@ -54,6 +54,13 @@ abstract class VoiceHandler extends SuggestionHandler {
 		return super.onNumber(key, hold, repeat);
 	}
 
+	// BestT9keyboard: typing on QWERTY stops the dictation too, like the number keys
+	@Override
+	public boolean onQwertyLetter(@NonNull String letter) {
+		stopVoiceInput();
+		return super.onQwertyLetter(letter);
+	}
+
 
 	/**
 	 * Prevents Pound and Star keys from working as hotkeys when some function or panel is active.
@@ -179,6 +186,7 @@ abstract class VoiceHandler extends SuggestionHandler {
 		if (!error.isStartTimeout() && !error.isLanguageMissing()) {
 			voiceSessionActive = false; // a long silence or a real error ends the dictation
 		}
+		textField.finishComposingText(); // BestT9keyboard: keep the words recognized so far
 		if (error.isStartTimeout()) {
 			Logger.i(LOG_TAG, "Google SpeechRecognizer timed out. Enforcing alternative listening mode for the current session.");
 			voiceInputOps.forceAlternativeInput(true).listen(mLanguage);

@@ -153,6 +153,7 @@ public class VoiceInputOps {
 	public void stop() {
 		this.language = null;
 		if (speechRecognizer != null && isListening()) {
+			listener.expectResultsSoon(); // BestT9keyboard: do not wait forever with a bad connection
 			speechRecognizer.stopListening();
 		}
 	}
