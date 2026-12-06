@@ -157,8 +157,19 @@ public class StatusBar {
 
 	public void setText(String text) {
 		tapAction = null; // BestT9keyboard
+		temporaryUntil = 0; // BestT9keyboard
 		statusText = text;
 		this.render();
+	}
+
+
+	// BestT9keyboard: a short message (e.g. "word added") that the routine mode updates must not
+	// overwrite right away. Other messages still replace it.
+	private long temporaryUntil = 0;
+
+	public void setTemporaryText(String text, long durationMs) {
+		setText(text);
+		temporaryUntil = android.os.SystemClock.uptimeMillis() + durationMs;
 	}
 
 
@@ -172,6 +183,9 @@ public class StatusBar {
 
 
 	public void setText(InputMode inputMode) {
+		if (android.os.SystemClock.uptimeMillis() < temporaryUntil) {
+			return; // BestT9keyboard: keep the temporary message
+		}
 		setText("[ " + inputMode.toString() + " ]");
 	}
 

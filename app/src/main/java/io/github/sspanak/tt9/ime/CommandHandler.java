@@ -59,7 +59,7 @@ abstract public class CommandHandler extends TextEditingHandler {
 
 	public void showTemporaryStatus(@androidx.annotation.NonNull String text) {
 		temporaryStatusHandler.removeCallbacksAndMessages(null);
-		statusBar.setText(text);
+		statusBar.setTemporaryText(text, 3900);
 		temporaryStatusHandler.postDelayed(this::resetStatus, 4000);
 	}
 
