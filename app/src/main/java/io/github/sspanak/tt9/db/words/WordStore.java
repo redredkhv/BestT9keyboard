@@ -144,6 +144,32 @@ public class WordStore extends BaseSyncStore {
 	}
 
 
+	/**
+	 * BestT9keyboard: one-time repair. Earlier builds could store the same custom word twice (for
+	 * example "из-за" with and without the hyphen in its digit sequence). For each word, keeps one
+	 * copy with the current sequence and removes the extra copies. Returns how many were removed or -1 on error.
+	 */
+	public int removeDuplicateCustomWords() {
+		if (!checkOrNotify()) {
+			return -1;
+		}
+
+		int removed;
+		try {
+			sqlite.beginTransaction();
+			removed = DeleteOps.removeDuplicateCustomWords(sqlite.getDb());
+			sqlite.finishTransaction();
+		} catch (Exception e) {
+			sqlite.failTransaction();
+			Logger.e(LOG_TAG, "Failed removing duplicate custom words. " + e.getMessage());
+			return -1;
+		}
+
+		Logger.i(LOG_TAG, "Removed " + removed + " duplicate custom words.");
+		return removed;
+	}
+
+
 	public void removeCustomWord(Language language, String word) {
 		if (language == null || language instanceof NullLanguage || !checkOrNotify()) {
 			return;
@@ -176,7 +202,8 @@ public class WordStore extends BaseSyncStore {
 		try {
 			final String sequence = language.getDigitSequenceForWord(word);
 
-			if (readOps.exists(sqlite.getDb(), language, word, sequence)) {
+			// BestT9keyboard: also catch the same word stored earlier with another sequence or letter case
+			if (readOps.exists(sqlite.getDb(), language, word, sequence) || readOps.customWordExists(sqlite.getDb(), language.getId(), word)) {
 				return new AddWordResult(AddWordResult.CODE_WORD_EXISTS, word);
 			}
 

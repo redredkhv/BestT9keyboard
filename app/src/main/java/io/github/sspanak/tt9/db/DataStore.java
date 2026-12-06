@@ -152,6 +152,12 @@ public class DataStore {
 	}
 
 
+	/** BestT9keyboard: removes repeated copies of custom words, see WordStore.removeDuplicateCustomWords(). */
+	public static void removeDuplicateCustomWords(Consumer<Integer> dataHandler) {
+		runInThread(() -> dataHandler.accept(words.removeDuplicateCustomWords()));
+	}
+
+
 	public static void countCustomWords(Consumer<Long> dataHandler) {
 		runInThread(() -> dataHandler.accept(words.countCustom()));
 	}

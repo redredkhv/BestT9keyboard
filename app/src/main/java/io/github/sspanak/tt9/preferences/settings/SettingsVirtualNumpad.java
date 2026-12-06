@@ -110,6 +110,15 @@ public class SettingsVirtualNumpad extends SettingsCustomKeyActions {
 		getPrefsEditor().putBoolean("pref_bt9_hyphenated_seeded_v2_" + languageCode, true).apply();
 	}
 
+	// BestT9keyboard: one-time removal of repeated custom words left by earlier builds
+	public boolean isCustomWordsDeduplicated() {
+		return prefs.getBoolean("pref_bt9_custom_words_deduplicated_v1", false);
+	}
+
+	public void setCustomWordsDeduplicated() {
+		getPrefsEditor().putBoolean("pref_bt9_custom_words_deduplicated_v1", true).apply();
+	}
+
 	// BestT9keyboard: a row of digits above the QWERTY letters
 	public static final String PREF_QWERTY_NUMBER_ROW = "pref_bt9_qwerty_number_row";
 

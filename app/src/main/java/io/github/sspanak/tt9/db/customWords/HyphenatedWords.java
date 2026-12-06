@@ -28,9 +28,24 @@ public class HyphenatedWords {
 	};
 
 
+	// the keyboard starts many times; a new seeding must not begin while the previous one is still running
+	private static final java.util.concurrent.atomic.AtomicBoolean SEEDING = new java.util.concurrent.atomic.AtomicBoolean(false);
+	private static final java.util.concurrent.atomic.AtomicBoolean DEDUPLICATING = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+
 	public static void seed(@NonNull SettingsStore settings, @Nullable Language language) {
+		// earlier builds stored some words twice: with an old digit sequence and when seeding started again before the previous one finished
+		if (!settings.isCustomWordsDeduplicated() && DEDUPLICATING.compareAndSet(false, true)) {
+			DataStore.removeDuplicateCustomWords(removed -> {
+				if (removed != null && removed >= 0) {
+					settings.setCustomWordsDeduplicated();
+				}
+				DEDUPLICATING.set(false);
+			});
+		}
+
 		final String code = QwertyLayouts.getCode(language);
-		if (language == null || !"ru".equals(code) || settings.isHyphenatedWordsSeeded(code)) {
+		if (language == null || !"ru".equals(code) || settings.isHyphenatedWordsSeeded(code) || !SEEDING.compareAndSet(false, true)) {
 			return;
 		}
 
@@ -48,8 +63,11 @@ public class HyphenatedWords {
 				if (result.statusCode() != io.github.sspanak.tt9.db.entities.AddWordResult.CODE_SUCCESS && result.statusCode() != io.github.sspanak.tt9.db.entities.AddWordResult.CODE_WORD_EXISTS) {
 					failed.set(true);
 				}
-				if (pending.decrementAndGet() == 0 && !failed.get()) {
-					settings.setHyphenatedWordsSeeded(code);
+				if (pending.decrementAndGet() == 0) {
+					if (!failed.get()) {
+						settings.setHyphenatedWordsSeeded(code);
+					}
+					SEEDING.set(false);
 				}
 			}, language, word, false);
 		}

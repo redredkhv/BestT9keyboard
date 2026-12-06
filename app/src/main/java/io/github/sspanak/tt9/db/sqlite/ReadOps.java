@@ -113,26 +113,69 @@ public class ReadOps {
 	}
 
 
+	/**
+	 * BestT9keyboard: returns the custom words starting with the given filter. The match is
+	 * case-insensitive (SQLite LOWER() and LIKE work only for Latin letters, so filtering is done here)
+	 * and ignores hyphens ("изз" finds "из-за"). Each word is listed once, even if stored several times.
+	 */
 	public ArrayList<CustomWord> getCustomWords(@NonNull SQLiteDatabase db, @NonNull String wordFilter, int maxWords) {
 		ArrayList<CustomWord> words = new ArrayList<>();
+		java.util.HashSet<String> seen = new java.util.HashSet<>();
+
+		final String filter = wordFilter.trim().toLowerCase(java.util.Locale.ROOT);
+		final String filterNoHyphen = filter.replace("-", "");
 
 		String[] select = new String[]{"word", "sequence", "langId"};
-		String where = "word LIKE ?";
-		String[] whereArgs = new String[]{wordFilter + "%"};
-		String limit = maxWords > 0 ? String.valueOf(maxWords) : null;
-		String orderBy = maxWords > 0 ? null : "word";
+		try (Cursor cursor = db.query(Tables.CUSTOM_WORDS, select, null, null, null, null, "word", null)) {
+			while (cursor.moveToNext() && (maxWords <= 0 || words.size() < maxWords)) {
+				final String word = cursor.getString(0);
+				final int langId = (int) cursor.getLong(2);
+				if (word == null) {
+					continue;
+				}
 
-		try (Cursor cursor = db.query(Tables.CUSTOM_WORDS, select, where, whereArgs, null, null, orderBy, limit)) {
-			while (cursor.moveToNext()) {
-				words.add(new CustomWord(
-					cursor.getString(0),
-					cursor.getString(1),
-					(int) cursor.getLong(2)
-				));
+				final String lower = word.toLowerCase(java.util.Locale.ROOT);
+				if (!filter.isEmpty() && !lower.startsWith(filter) && !lower.replace("-", "").startsWith(filterNoHyphen)) {
+					continue;
+				}
+
+				if (!seen.add(langId + ":" + lower)) {
+					continue;
+				}
+
+				try {
+					words.add(new CustomWord(word, cursor.getString(1), langId));
+				} catch (IllegalArgumentException e) {
+					// a broken row must not hide all the others
+					Logger.w("ReadOps", "Skipping invalid custom word: '" + word + "'. " + e.getMessage());
+				}
 			}
 		}
 
+		java.util.Collections.sort(words, (a, b) -> {
+			int cmp = a.word.compareToIgnoreCase(b.word);
+			return cmp != 0 ? cmp : a.word.compareTo(b.word);
+		});
+
 		return words;
+	}
+
+
+	/**
+	 * BestT9keyboard: checks if the word is already among the custom words of the language, regardless
+	 * of the letter case and of the digit sequence it was stored with.
+	 */
+	public boolean customWordExists(@NonNull SQLiteDatabase db, int langId, @NonNull String word) {
+		final String lower = word.toLowerCase(java.util.Locale.ROOT);
+		try (Cursor cursor = db.query(Tables.CUSTOM_WORDS, new String[]{"word"}, "langId = ?", new String[]{String.valueOf(langId)}, null, null, null, null)) {
+			while (cursor.moveToNext()) {
+				String w = cursor.getString(0);
+				if (w != null && w.toLowerCase(java.util.Locale.ROOT).equals(lower)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 

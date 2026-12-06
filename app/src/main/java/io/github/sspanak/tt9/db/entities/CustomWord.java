@@ -22,7 +22,8 @@ public class CustomWord {
 			throw new IllegalArgumentException("Cannot create CustomWord out of language: " + lang + ", word: '" + word + "', sequence: '" + sequence + "'");
 		}
 
-		if (TextTools.containsPunctuation(word)) {
+		// BestT9keyboard: hyphenated words ("из-за") and apostrophes are valid custom words
+		if (TextTools.containsPunctuation(word.replace("-", "").replace("'", ""))) {
 			throw new IllegalArgumentException("Custom word: '" + word + "' contains punctuation.");
 		}
 
