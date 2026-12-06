@@ -142,7 +142,8 @@ abstract public class CommandHandler extends TextEditingHandler {
 
 	// ---------------- BestT9keyboard: editing a word ----------------
 	// Holding "+" opens the word in ABC, where letters can be added, changed or deleted freely. Space or
-	// OK (or switching back from ABC) saves the word to the dictionary and returns to the previous mode.
+	// OK saves the word to the dictionary and returns to the previous mode. The mode key returns to T9
+	// without saving, and T9 continues the word from the letters typed.
 	private int wordEditReturnMode = -1;
 
 	public boolean isWordEditActive() {
@@ -162,9 +163,17 @@ abstract public class CommandHandler extends TextEditingHandler {
 		return true;
 	}
 
+	private boolean wordEditSaving = false;
+
+	/** Space or OK: save the edited word and return to the previous mode. */
 	public void finishWordEdit() {
 		if (wordEditReturnMode >= 0) {
-			setInputMode(wordEditReturnMode); // saves the word, see setInputMode()
+			wordEditSaving = true;
+			try {
+				setInputMode(wordEditReturnMode); // saves the word, see setInputMode()
+			} finally {
+				wordEditSaving = false;
+			}
 		}
 	}
 
@@ -204,14 +213,25 @@ abstract public class CommandHandler extends TextEditingHandler {
 			return;
 		}
 
+		// BestT9keyboard: the mode key during a word edit goes back to T9 (not on to 123)
+		if (wordEditReturnMode >= 0 && !wordEditSaving && modeId != InputMode.MODE_ABC && modeId != InputMode.MODE_RECOMPOSING) {
+			modeId = wordEditReturnMode;
+		}
+
 		suggestionOps.cancelDelayedAccept();
 		mInputMode.onAcceptSuggestion(suggestionOps.acceptIncomplete());
 		resetKeyRepeat();
 
-		// BestT9keyboard: leaving ABC after editing a word saves the word
+		// BestT9keyboard: leaving ABC after editing a word. With space or OK, the word is saved. With the
+		// mode key, the word is not finished yet: nothing is saved and T9 continues it from the letters typed.
+		boolean continueInT9 = false;
 		if (wordEditReturnMode >= 0 && modeId != InputMode.MODE_ABC) {
 			wordEditReturnMode = -1;
-			learnEditedWord();
+			if (wordEditSaving) {
+				learnEditedWord();
+			} else {
+				continueInT9 = modeId == InputMode.MODE_PREDICTIVE;
+			}
 		}
 
 		mInputMode = InputMode.getInstance(settings, mLanguage, inputType, textField, modeId);
@@ -230,6 +250,10 @@ abstract public class CommandHandler extends TextEditingHandler {
 
 		if (settings.isMainLayoutStealth() && !settings.isStatusIconEnabled()) {
 			UI.toastShortSingle(this, mInputMode.getClass().getSimpleName(), mInputMode.toString());
+		}
+
+		if (continueInT9) {
+			continueWordInT9(); // BestT9keyboard
 		}
 	}
 

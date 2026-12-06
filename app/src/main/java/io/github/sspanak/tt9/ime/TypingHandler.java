@@ -761,6 +761,23 @@ public abstract class TypingHandler extends KeyPadHandler {
 
 
 	/**
+	 * BestT9keyboard: continue the word before the cursor in T9, e.g. "прил" + more keys -> "прилагать".
+	 * The letters already typed become the start of the T9 key sequence.
+	 */
+	protected void continueWordInT9() {
+		if (!InputModeKind.isPredictive(mInputMode) || DictionaryLoader.isRunning()) {
+			return;
+		}
+		final String previousWord = mInputMode.recompose();
+		if (textField.recompose(previousWord)) {
+			getSuggestions(0, previousWord, null);
+		} else {
+			mInputMode.reset();
+		}
+	}
+
+
+	/**
 	 * Try to recompose the current word after a backspace operation. If successful, load new
 	 * suggestions. Otherwise, reset the InputMode.
 	 */
