@@ -22,6 +22,12 @@ abstract class VoiceHandler extends SuggestionHandler {
 	@NonNull protected VoiceInputOps voiceInputOps = new VoiceInputOps(this, null, null, null, null);
 	@NonNull private String beforeSpeech = "";
 
+	// BestT9keyboard: dictation goes on after short pauses, until the microphone is tapped again or
+	// there is a long silence. When the recognizer stops after a pause, it is started again.
+	private boolean voiceSessionActive = false;
+	private boolean voiceSessionContinued = false;
+	@NonNull private final android.os.Handler voiceRestartHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
 
 	@Override
 	protected void onInit() {
@@ -76,10 +82,13 @@ abstract class VoiceHandler extends SuggestionHandler {
 
 
 	public void toggleVoiceInput() {
-		if (voiceInputOps.isListening() || !voiceInputOps.isAvailable()) {
+		if (voiceSessionActive || voiceInputOps.isListening() || !voiceInputOps.isAvailable()) {
 			stopVoiceInput();
 			return;
 		}
+
+		voiceSessionActive = true;
+		voiceSessionContinued = false;
 
 		statusBar.setText(R.string.loading);
 		suggestionOps.cancelDelayedAccept();
@@ -91,6 +100,16 @@ abstract class VoiceHandler extends SuggestionHandler {
 
 
 	public void stopVoiceInput() {
+		final boolean wasRestarting = voiceSessionActive && !voiceInputOps.isListening();
+		voiceSessionActive = false;
+		voiceRestartHandler.removeCallbacksAndMessages(null);
+		if (wasRestarting) {
+			resetStatus(); // stopped between two parts of the dictation
+			if (!mainView.isCommandPaletteShown()) {
+				mainView.render();
+			}
+		}
+
 		if (voiceInputOps.isListening()) {
 			statusBar.setText(R.string.voice_input_stopping);
 			voiceInputOps.stop();
@@ -115,8 +134,35 @@ abstract class VoiceHandler extends SuggestionHandler {
 	}
 
 
+	/** The next part of the dictation needs a space after the previous one. */
+	@NonNull private String joinWithPrevious(@Nullable String text) {
+		if (text == null || text.isEmpty() || !voiceSessionContinued || beforeSpeech.isEmpty() || Character.isWhitespace(beforeSpeech.charAt(beforeSpeech.length() - 1))) {
+			return text == null ? "" : text;
+		}
+		return " " + text;
+	}
+
+
 	private void onVoiceInputStopped(String text) {
-		onText(autoCapitalize(text), false);
+		final boolean hasText = text != null && !text.trim().isEmpty();
+		if (hasText) {
+			onText(joinWithPrevious(autoCapitalize(text)), false);
+		}
+
+		// a pause, not the end: listen again
+		if (voiceSessionActive && hasText) {
+			voiceSessionContinued = true;
+			beforeSpeech = textField.getStringBeforeCursor();
+			voiceRestartHandler.removeCallbacksAndMessages(null);
+			voiceRestartHandler.postDelayed(() -> {
+				if (voiceSessionActive) {
+					voiceInputOps.listen(mLanguage);
+				}
+			}, 150);
+			return;
+		}
+
+		voiceSessionActive = false;
 		resetStatus();
 		 if (!mainView.isCommandPaletteShown()) {
 			 mainView.render(); // re-enable the function keys
@@ -125,11 +171,14 @@ abstract class VoiceHandler extends SuggestionHandler {
 
 
 	private void onVoiceInputPartial(String text) {
-		textField.setComposingText(autoCapitalize(text), 1);
+		textField.setComposingText(joinWithPrevious(autoCapitalize(text)), 1);
 	}
 
 
 	private void onVoiceInputError(VoiceInputError error) {
+		if (!error.isStartTimeout() && !error.isLanguageMissing()) {
+			voiceSessionActive = false; // a long silence or a real error ends the dictation
+		}
 		if (error.isStartTimeout()) {
 			Logger.i(LOG_TAG, "Google SpeechRecognizer timed out. Enforcing alternative listening mode for the current session.");
 			voiceInputOps.forceAlternativeInput(true).listen(mLanguage);

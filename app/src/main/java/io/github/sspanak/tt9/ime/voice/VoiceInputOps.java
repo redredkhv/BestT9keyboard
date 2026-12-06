@@ -63,6 +63,11 @@ public class VoiceInputOps {
 		Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
 		intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
 		intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+		// BestT9keyboard: wait longer before deciding the speech is over. Some recognizers ignore these,
+		// so VoiceHandler also restarts listening after a pause.
+		intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L);
+		intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
+		intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10000L);
 		if (locale != null) {
 			intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale);
 		}
