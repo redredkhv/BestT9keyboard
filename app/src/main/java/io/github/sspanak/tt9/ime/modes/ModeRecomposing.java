@@ -95,6 +95,23 @@ public class ModeRecomposing extends InputMode {
 
 	@Override
 	public boolean onBackspace() {
+		// BestT9keyboard: in the slot after the last letter, backspace removes the last letter
+		if (isAppendSlot()) {
+			final String word = textField == null ? "" : textField.getComposingText();
+			if (word.length() <= 1 || digitSequence.length() <= 1) {
+				finish();
+				return false;
+			}
+			wordAfterBackspace = new Text(language, word).deleteCharAt(word.length() - 1);
+			digitSequence = digitSequence.substring(0, digitSequence.length() - 1);
+			prefix = wordAfterBackspace;
+			suffix = "";
+			position = digitSequence.length();
+			numberAtPosition = END_OF_WORD;
+			suggestions = new ArrayList<>();
+			return true;
+		}
+
 		final int deletePosition = Math.min(position, digitSequence.length() - 1);
 		final String word = textField == null ? "" : textField.getComposingText();
 
@@ -178,6 +195,9 @@ public class ModeRecomposing extends InputMode {
 		if (currentWord.isEmpty() || digitSequence.isEmpty()) {
 			Logger.d(LOG_TAG, "Cannot recompose an empty word. Use setWordStem() first.");
 			suggestions = new ArrayList<>();
+		} else if (numberAtPosition == END_OF_WORD && isAppendSlot()) {
+			suggestions = new ArrayList<>(); // BestT9keyboard: waiting for a new letter (or OK to finish)
+			suffix = "";
 		} else if (numberAtPosition == END_OF_WORD) {
 			resetWithoutSelfDestruct();
 		} else if (numberAtPosition == 0) { // Space aborts the process
@@ -300,7 +320,7 @@ public class ModeRecomposing extends InputMode {
 
 	@Override
 	public boolean shouldReplacePreviousSuggestion(@Nullable String w) {
-		return position + 1 < digitSequence.length();
+		return position < digitSequence.length(); // BestT9keyboard: also after the last letter, to allow adding more
 	}
 
 
@@ -317,9 +337,15 @@ public class ModeRecomposing extends InputMode {
 
 
 	private void finish() {
-		if (!suggestions.isEmpty()) {
+		if (!suggestions.isEmpty() || isAppendSlot()) { // BestT9keyboard: also after the last letter
 			reset();
 		}
+	}
+
+
+	/** BestT9keyboard: the cursor is after the last letter, where a new letter can be added. */
+	public boolean isAppendSlot() {
+		return position > 0 && position >= digitSequence.length();
 	}
 
 
@@ -366,6 +392,13 @@ public class ModeRecomposing extends InputMode {
 
 	private void updateDigitSequence() {
 		if (numberAtPosition == 0) {
+			return;
+		}
+
+		// BestT9keyboard: a new letter after the end of the word
+		if (position >= digitSequence.length()) {
+			previousNumberAtPosition = END_OF_WORD;
+			digitSequence = digitSequence + numberAtPosition;
 			return;
 		}
 

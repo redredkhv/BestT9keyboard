@@ -107,6 +107,14 @@ public abstract class HotkeyHandler extends CommandHandler {
 			return true;
 		}
 
+		// BestT9keyboard: OK after the last letter of an edited word finishes the edit and saves the word
+		if (InputModeKind.isRecomposing(mInputMode)) {
+			textField.finishComposingText();
+			mInputMode.reset(); // returns to the previous mode
+			learnEditedWord();
+			return true;
+		}
+
 		int action = appHacks.getEditorAction(settings);
 
 		boolean actionPerformed;

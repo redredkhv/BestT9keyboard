@@ -45,21 +45,32 @@ public class CmdEditWord implements Command {
 			return true;
 		}
 
-		// BestT9keyboard: the word is put in the text as typed so far (as many letters as keys pressed)
-		// and opened in ABC, where it can be made longer or shorter. Space or OK saves it.
 		String word = tt9.getSuggestionOps().getCurrent(tt9.getLanguage(), tt9.getInputMode().getSequenceLength());
-		if (!word.isEmpty()) {
-			tt9.getSuggestionOps().cancelDelayedAccept();
-			tt9.getTextField().setComposingText(word);
-			tt9.getTextField().finishComposingText();
+		if (word.isEmpty()) {
+			word = tt9.getTextField().recomposeSurroundingWord(tt9.getLanguage());
+		} else {
 			tt9.getSuggestionOps().set(null);
-			tt9.getInputMode().reset();
-		} else if (tt9.getTextField().getSurroundingWord(tt9.getLanguage()).isEmpty()) {
+		}
+
+		if (word.isEmpty()) {
 			UI.toastShortSingle(tt9, R.string.edit_word_no_selection);
 			return true;
 		}
 
-		tt9.startWordEdit();
+		tt9.setInputMode(InputMode.MODE_RECOMPOSING);
+		if (tt9.getInputMode().setWordStem(word, false)) {
+			((ModeRecomposing) tt9.getInputMode()).setOnFinishListener(() -> tt9.setInputMode(previousMode));
+			tt9.getSuggestions(0, "", null);
+		} else {
+			tt9.getTextField().finishComposingText();
+			tt9.setInputMode(previousMode);
+			String languageName = tt9.getLanguage() != null ? tt9.getLanguage().getName() : "";
+			UI.toastShortSingle(
+				tt9,
+				"edit_word_invalid_characters",
+				tt9.getString(R.string.edit_word_invalid_characters, word, languageName)
+			);
+		}
 		return true;
 	}
 
