@@ -91,6 +91,7 @@ public abstract class HotkeyHandler extends CommandHandler {
 				mInputMode.onReplaceSuggestion(suggestionOps.getCurrentRaw());
 			} else if (InputModeKind.isRecomposing(mInputMode)) {
 				onAcceptSuggestionManually(suggestionOps.acceptEdited(), fromKey);
+				learnEditedWord(); // BestT9keyboard
 			} else {
 				onAcceptSuggestionManually(suggestionOps.acceptCurrent(), fromKey);
 			}
@@ -119,6 +120,38 @@ public abstract class HotkeyHandler extends CommandHandler {
 		}
 
 		return actionPerformed;
+	}
+
+
+	/**
+	 * BestT9keyboard: a word corrected letter by letter (the edit word function) is what the user
+	 * meant, so it is saved to the dictionary without pressing "+" again. A word that is already in
+	 * the dictionary is moved up instead.
+	 */
+	private void learnEditedWord() {
+		final io.github.sspanak.tt9.languages.Language language = mLanguage;
+		if (language == null || language.isTranscribed()) {
+			return;
+		}
+
+		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			final String word = textField.getSurroundingWord(language);
+			if (word.length() < 2) {
+				return;
+			}
+
+			io.github.sspanak.tt9.db.DataStore.put(result -> {
+				if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_SUCCESS) {
+					new android.os.Handler(android.os.Looper.getMainLooper()).post(
+						() -> showTemporaryStatus(getString(io.github.sspanak.tt9.R.string.add_word_success, word))
+					);
+				} else if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_WORD_EXISTS) {
+					try {
+						io.github.sspanak.tt9.db.DataStore.makeTopWord(language, word, language.getDigitSequenceForWord(word));
+					} catch (Exception ignored) {}
+				}
+			}, language, word, true);
+		});
 	}
 
 
