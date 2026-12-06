@@ -162,6 +162,60 @@ public class ReadOps {
 
 
 	/**
+	 * BestT9keyboard: words starting with the given letters, the most frequent first. Used for the
+	 * suggestions while typing on QWERTY. "sequence" is the digit sequence of "prefix" and only narrows
+	 * down the search; the words themselves are matched by their letters.
+	 */
+	@NonNull
+	public ArrayList<String> getCompletions(@NonNull SQLiteDatabase db, @Nullable CancellationSignal cancel, @NonNull Language language, @NonNull String sequence, @NonNull String prefix, int limit) {
+		ArrayList<String> words = new ArrayList<>();
+		if (sequence.isEmpty() || prefix.isEmpty() || !sequence.matches("\\d+")) {
+			return words;
+		}
+
+		// SQLite LIKE ignores the case only of Latin letters, so the capitalized form is searched too
+		final String lower = prefix.toLowerCase(language.getLocale());
+		final String capitalized = lower.substring(0, 1).toUpperCase(language.getLocale()) + lower.substring(1);
+		final String lowerLike = lower.replace("%", "").replace("_", "") + "%";
+		final String capitalizedLike = capitalized.replace("%", "").replace("_", "") + "%";
+
+		final String wordsTable = Tables.getWords(language.getId());
+		final String sql =
+			"SELECT word, MAX(f) AS f FROM (" +
+				"SELECT w.word AS word, w.frequency AS f FROM " + wordsTable + " AS w" +
+				" JOIN " + Tables.getWordPositions(language.getId()) + " AS p ON w.position >= p.`start` AND w.position <= p.`end`" +
+				" WHERE (p.sequence = ? OR p.sequence BETWEEN ? AND ?)" +
+				" AND (w.word LIKE ? OR w.word LIKE ?)" +
+				" UNION ALL " +
+				"SELECT w.word AS word, w.frequency AS f FROM " + wordsTable + " AS w" +
+				" JOIN " + Tables.CUSTOM_WORDS + " AS cw ON w.position = -cw.id" +
+				" WHERE cw.langId = ? AND (cw.sequence = ? OR cw.sequence BETWEEN ? AND ?)" +
+				" AND (w.word LIKE ? OR w.word LIKE ?)" +
+			") GROUP BY word ORDER BY f DESC LIMIT " + Math.max(limit, 1);
+
+		final String[] args = new String[]{
+			sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike,
+			String.valueOf(language.getId()), sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike
+		};
+
+		try (Cursor cursor = db.rawQuery(sql, args, cancel)) {
+			while (cursor.moveToNext()) {
+				final String word = cursor.getString(0);
+				if (word != null && !word.equalsIgnoreCase(prefix) && !words.contains(word)) {
+					words.add(word);
+				}
+			}
+		} catch (OperationCanceledException e) {
+			Logger.d(LOG_TAG, "Completions query cancelled.");
+		} catch (Exception e) {
+			Logger.e(LOG_TAG, "Completions query failed. " + e.getMessage());
+		}
+
+		return words;
+	}
+
+
+	/**
 	 * BestT9keyboard: checks if the word is already among the custom words of the language, regardless
 	 * of the letter case and of the digit sequence it was stored with.
 	 */

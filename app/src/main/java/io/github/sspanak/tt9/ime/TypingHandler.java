@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import io.github.sspanak.tt9.commands.CmdSuggestionNext;
 import io.github.sspanak.tt9.commands.CmdSuggestionPrevious;
 import io.github.sspanak.tt9.commands.Command;
+import io.github.sspanak.tt9.db.DataStore;
 import io.github.sspanak.tt9.db.words.DictionaryLoader;
 import io.github.sspanak.tt9.hacks.InputType;
 import io.github.sspanak.tt9.ime.helpers.CursorOps;
@@ -31,6 +32,7 @@ import io.github.sspanak.tt9.languages.LanguageKind;
 import io.github.sspanak.tt9.languages.NaturalLanguage;
 import io.github.sspanak.tt9.preferences.settings.SettingsStore;
 import io.github.sspanak.tt9.util.Text;
+import io.github.sspanak.tt9.util.TextTools;
 import io.github.sspanak.tt9.util.chars.Characters;
 
 public abstract class TypingHandler extends KeyPadHandler {
@@ -65,7 +67,20 @@ public abstract class TypingHandler extends KeyPadHandler {
 
 
 	protected void createSuggestionBar() {
-		suggestionOps = new SuggestionOps(this, settings, mainView, appHacks, inputType, textField, statusBar, this::onAcceptSuggestionsDelayed, this::onOK, () -> onOK(KeyEvent.KEYCODE_UNKNOWN));
+		suggestionOps = new SuggestionOps(this, settings, mainView, appHacks, inputType, textField, statusBar, this::onAcceptSuggestionsDelayed, this::onSuggestionTap, this::onSuggestionLongTap); // BestT9keyboard: QWERTY suggestions are handled separately
+	}
+
+
+	private void onSuggestionTap() {
+		if (!acceptQwertySuggestion()) {
+			onOK();
+		}
+	}
+
+	private void onSuggestionLongTap() {
+		if (!acceptQwertySuggestion()) {
+			onOK(KeyEvent.KEYCODE_UNKNOWN);
+		}
 	}
 
 
@@ -223,7 +238,9 @@ public abstract class TypingHandler extends KeyPadHandler {
 		}
 
 		suggestionOps.cancelDelayedAccept();
-		if (!suggestionOps.isEmpty()) {
+		if (qwertySuggestionsShown) {
+			clearQwertySuggestions(); // only a hint, the typed text stays as it is
+		} else if (!suggestionOps.isEmpty()) {
 			final String pending = suggestionOps.acceptIncomplete();
 			if (!pending.isEmpty()) {
 				mInputMode.onAcceptSuggestion(pending);
@@ -255,6 +272,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 		}
 
 		forceShowWindow();
+		updateQwertySuggestions();
 		return true;
 	}
 
@@ -285,6 +303,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 */
 	public void acceptPendingInput() {
 		suggestionOps.cancelDelayedAccept();
+		clearQwertySuggestions();
 		if (!suggestionOps.isEmpty()) {
 			final String word = suggestionOps.acceptIncomplete();
 			if (!word.isEmpty()) {
@@ -301,6 +320,149 @@ public abstract class TypingHandler extends KeyPadHandler {
 		hangul.reset(); // the syllable is already in the field, just stop composing it
 		hangulShown = "";
 	}
+	// QWERTY word suggestions. They are only hints: the typed text is never replaced, unless a
+	// suggestion is tapped. Space keeps what was typed.
+	private boolean qwertySuggestionsShown = false;
+	private long qwertySuggestionsRequest = 0;
+	private static final int QWERTY_SUGGESTIONS_MAX = 12;
+	private static final int QWERTY_COMPLETE_FROM_LETTERS = 2;
+	private final android.os.Handler qwertyHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+	private boolean isQwertySuggestionsAllowed() {
+		return
+			isQwertyActive()
+			&& settings.getQwertySuggestions()
+			&& getQwertySymbolsPage() == 0
+			&& inputType != null && inputType.isText() && !inputType.isPassword() && !inputType.isEmail()
+			&& !InputModeKind.isNumeric(mInputMode);
+	}
+
+	/** The letters of the word right before the cursor ("" when the cursor is after a space). */
+	@NonNull private String getQwertyWordBeforeCursor() {
+		final String before = textField.getStringBeforeCursor(48);
+		int start = before.length();
+		while (start > 0 && Character.isLetter(before.charAt(start - 1))) {
+			start--;
+		}
+		return before.substring(start);
+	}
+
+	protected void clearQwertySuggestions() {
+		qwertySuggestionsRequest++;
+		if (qwertySuggestionsShown) {
+			qwertySuggestionsShown = false;
+			suggestionOps.set(null);
+		}
+	}
+
+	private void showQwertySuggestions(long request, @Nullable ArrayList<String> words) {
+		if (request != qwertySuggestionsRequest || !isQwertySuggestionsAllowed()) {
+			return;
+		}
+		if (words == null || words.isEmpty()) {
+			clearQwertySuggestions();
+			return;
+		}
+		qwertySuggestionsShown = true;
+		suggestionOps.set(words, -1, false);
+	}
+
+	/** Loads the suggestions for the word being typed, or the next word after a space. */
+	protected void updateQwertySuggestions() {
+		final long request = ++qwertySuggestionsRequest;
+		if (!isQwertySuggestionsAllowed()) {
+			clearQwertySuggestions();
+			return;
+		}
+
+		final String word = getQwertyWordBeforeCursor();
+		final Language language = mLanguage;
+
+		if (word.length() >= QWERTY_COMPLETE_FROM_LETTERS && !LanguageKind.isKorean(language)) {
+			DataStore.getCompletions(
+				(words) -> qwertyHandler.post(() -> showQwertySuggestions(request, adjustQwertyCase(words, word, language))),
+				language, word, QWERTY_SUGGESTIONS_MAX
+			);
+			return;
+		}
+
+		final String before = textField.getStringBeforeCursor(48);
+		if (word.isEmpty() && !before.trim().isEmpty() && TextTools.endsWithSpace(before)) {
+			final String[] surroundingText = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
+			mindReader
+				.setTextCase(mInputMode.getTextCaseRaw())
+				.setLanguage(language)
+				.guess(mInputMode, surroundingText, null, () -> qwertyHandler.post(() -> {
+					ArrayList<String> guesses = mindReader.getGuesses();
+					if (guesses.size() > QWERTY_SUGGESTIONS_MAX) {
+						guesses = new ArrayList<>(guesses.subList(0, QWERTY_SUGGESTIONS_MAX));
+					}
+					showQwertySuggestions(request, guesses);
+				}), true);
+			return;
+		}
+
+		clearQwertySuggestions();
+	}
+
+	/** "При" gives "Привет", "ПРИ" gives "ПРИВЕТ", "при" keeps the dictionary case ("Москва"). */
+	@NonNull private static ArrayList<String> adjustQwertyCase(@Nullable ArrayList<String> words, @NonNull String typed, @NonNull Language language) {
+		ArrayList<String> result = new ArrayList<>();
+		if (words == null || typed.isEmpty()) {
+			return result;
+		}
+		final boolean allCaps = typed.length() > 1 && typed.equals(typed.toUpperCase(language.getLocale()));
+		final boolean capitalized = Character.isUpperCase(typed.charAt(0));
+		for (String w : words) {
+			String adjusted = w;
+			if (allCaps) {
+				adjusted = w.toUpperCase(language.getLocale());
+			} else if (capitalized && !w.isEmpty()) {
+				adjusted = w.substring(0, 1).toUpperCase(language.getLocale()) + w.substring(1);
+			}
+			if (!result.contains(adjusted)) {
+				result.add(adjusted);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Replaces the word being typed with the tapped suggestion and adds a space. Returns false when
+	 * the suggestion bar does not show QWERTY suggestions.
+	 */
+	protected boolean acceptQwertySuggestion() {
+		if (!qwertySuggestionsShown) {
+			return false;
+		}
+
+		final String chosen = suggestionOps.getCurrent();
+		final String typed = getQwertyWordBeforeCursor();
+		clearQwertySuggestions();
+		if (chosen == null || chosen.isEmpty()) {
+			return true;
+		}
+
+		finishQwertyComposing();
+		if (!typed.isEmpty()) {
+			textField.deleteChars(mLanguage, typed.length());
+		}
+		final String space = Characters.getSpace(mLanguage);
+		final boolean spaceAfter = textField.getStringAfterCursor(1).startsWith(space);
+		textField.setText(spaceAfter ? chosen : chosen + space);
+
+		// the chosen word comes up earlier next time
+		if (!typed.isEmpty() && settings.getPredictTopWords()) {
+			try {
+				final String dictionaryWord = chosen.toLowerCase(mLanguage.getLocale());
+				DataStore.makeTopWord(mLanguage, dictionaryWord, mLanguage.getDigitSequenceForWord(dictionaryWord));
+			} catch (Exception ignored) {}
+		}
+
+		forceShowWindow();
+		updateQwertySuggestions(); // the next word
+		return true;
+	}
 	// ---------------- /BestT9keyboard ----------------
 
 
@@ -310,6 +472,11 @@ public abstract class TypingHandler extends KeyPadHandler {
 		// otherwise, a keyDown race condition occurs for all keys.
 		if (InputModeKind.isPassthrough(mInputMode)) {
 			return false;
+		}
+
+		if (isQwertyActive()) { // BestT9keyboard: refresh the suggestions after deleting
+			clearQwertySuggestions();
+			qwertyHandler.post(this::updateQwertySuggestions);
 		}
 
 		if (onQwertyBackspace()) { // BestT9keyboard: Korean syllable being composed
@@ -411,6 +578,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 		}
 
 		finishQwertyComposing(); // BestT9keyboard
+		clearQwertySuggestions(); // BestT9keyboard: space and punctuation keep the typed word
 
 		suggestionOps.cancelDelayedAccept();
 
@@ -446,6 +614,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 
 		mInputMode.determineNextWordTextCase(surroundingChars[0], -1);
 		updateShiftState(surroundingChars[0], false, false);
+
+		updateQwertySuggestions(); // BestT9keyboard: the next word after a space
 
 		return true;
 	}

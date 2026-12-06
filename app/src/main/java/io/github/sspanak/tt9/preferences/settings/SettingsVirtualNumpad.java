@@ -122,6 +122,13 @@ public class SettingsVirtualNumpad extends SettingsCustomKeyActions {
 	// BestT9keyboard: a row of digits above the QWERTY letters
 	public static final String PREF_QWERTY_NUMBER_ROW = "pref_bt9_qwerty_number_row";
 
+	// BestT9keyboard: word suggestions while typing on QWERTY and the next word after a space
+	public static final String PREF_QWERTY_SUGGESTIONS = "pref_bt9_qwerty_suggestions";
+
+	public boolean getQwertySuggestions() {
+		return prefs.getBoolean(PREF_QWERTY_SUGGESTIONS, true);
+	}
+
 	public boolean getQwertyNumberRow() {
 		return prefs.getBoolean(PREF_QWERTY_NUMBER_ROW, false);
 	}

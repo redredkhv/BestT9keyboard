@@ -77,6 +77,7 @@ public abstract class HotkeyHandler extends CommandHandler {
 
 	protected boolean onOK(int fromKey) {
 		finishQwertyComposing(); // BestT9keyboard
+		clearQwertySuggestions(); // BestT9keyboard: Enter works as usual, suggestions are inserted only by tapping them
 		suggestionOps.cancelDelayedAccept();
 		stopWaitingForSpaceTrimKey();
 

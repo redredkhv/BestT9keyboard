@@ -121,6 +121,21 @@ public class WordStore extends BaseSyncStore {
 	}
 
 
+	/** BestT9keyboard: words starting with the given letters, see ReadOps.getCompletions(). */
+	@NonNull public ArrayList<String> getCompletions(@NonNull CancellationSignal cancel, Language language, String prefix, int limit) {
+		if (language == null || language instanceof NullLanguage || prefix == null || prefix.isEmpty() || !checkOrNotify()) {
+			return new ArrayList<>();
+		}
+
+		try {
+			final String sequence = language.getDigitSequenceForWord(prefix);
+			return readOps.getCompletions(sqlite.getDb(), cancel, language, sequence, prefix, limit);
+		} catch (Exception e) {
+			return new ArrayList<>(); // letters that are not in this language
+		}
+	}
+
+
 	@NonNull public ArrayList<CustomWord> getSimilarCustom(String wordFilter, int maxWords) {
 		return checkOrNotify() ? readOps.getCustomWords(sqlite.getDb(), wordFilter, maxWords) : new ArrayList<>();
 	}

@@ -390,4 +390,6 @@
 	<string name="bt9_download">Download</string>
 	<string name="bt9_not_now">Not now</string>
 	<string name="bt9_dictionary_tap_to_download">⬇ %1$s: no dictionary (%2$s). Tap here to download</string>
+	<string name="bt9_qwerty_suggestions">Word suggestions on QWERTY</string>
+	<string name="bt9_qwerty_suggestions_summary">Suggest words while typing and the next word after a space. Tap a suggestion to insert it.</string>
 </resources>

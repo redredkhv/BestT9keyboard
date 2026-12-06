@@ -202,7 +202,13 @@ public class MindReader {
 	 * a word.
 	 */
 	public void guess(@NonNull InputMode inputMode, @NonNull String[] surroundingText, @Nullable String lastWord, @NonNull Runnable onComplete) {
-		if (settings != null && !settings.getMindReadingGuess()) {
+		guess(inputMode, surroundingText, lastWord, onComplete, false);
+	}
+
+
+	/** BestT9keyboard: "forQwerty" = the next-word suggestions on QWERTY, which have their own setting. */
+	public void guess(@NonNull InputMode inputMode, @NonNull String[] surroundingText, @Nullable String lastWord, @NonNull Runnable onComplete, boolean forQwerty) {
+		if (settings != null && !(forQwerty ? settings.getQwertySuggestions() : settings.getMindReadingGuess())) {
 			return;
 		}
 
@@ -513,7 +519,7 @@ public class MindReader {
 
 
 	protected boolean isOff() {
-		final boolean off = settings == null || !settings.getMindReading() || settings.isMainLayoutStealth();
+		final boolean off = settings == null || !(settings.getMindReading() || settings.getQwertySuggestions()) || settings.isMainLayoutStealth(); // BestT9keyboard: QWERTY suggestions
 		stats.setOff(off);
 		return off;
 	}

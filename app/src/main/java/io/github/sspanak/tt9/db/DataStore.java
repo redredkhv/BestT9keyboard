@@ -147,6 +147,22 @@ public class DataStore {
 	}
 
 
+	// BestT9keyboard: suggestions while typing on QWERTY. A new request cancels the previous one.
+	private static CancellationSignal completionsCancellationSignal = new CancellationSignal();
+
+	public static void getCompletions(Consumer<ArrayList<String>> dataHandler, Language language, String prefix, int limit) {
+		completionsCancellationSignal.cancel();
+		final CancellationSignal cancel = new CancellationSignal();
+		completionsCancellationSignal = cancel;
+		runInThread(() -> {
+			ArrayList<String> result = words.getCompletions(cancel, language, prefix, limit);
+			if (!cancel.isCanceled()) {
+				dataHandler.accept(result);
+			}
+		});
+	}
+
+
 	public static void getCustomWords(Consumer<ArrayList<CustomWord>> dataHandler, String wordFilter, int maxWords) {
 		runInThread(() -> dataHandler.accept(words.getSimilarCustom(wordFilter, maxWords)));
 	}

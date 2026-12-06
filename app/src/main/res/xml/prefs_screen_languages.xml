@@ -28,6 +28,13 @@
 		app:defaultValue="false"
 		app:iconSpaceReserved="false" />
 
+	<SwitchPreferenceCompat
+		app:key="pref_bt9_qwerty_suggestions"
+		app:title="@string/bt9_qwerty_suggestions"
+		app:summary="@string/bt9_qwerty_suggestions_summary"
+		app:defaultValue="true"
+		app:iconSpaceReserved="false" />
+
 	<Preference
 		app:key="dictionary_load"
 		app:title="@string/dictionary_load_title" />
