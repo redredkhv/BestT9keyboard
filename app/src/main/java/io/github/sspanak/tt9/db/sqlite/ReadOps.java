@@ -179,23 +179,29 @@ public class ReadOps {
 		final String lowerLike = lower.replace("%", "").replace("_", "") + "%";
 		final String capitalizedLike = capitalized.replace("%", "").replace("_", "") + "%";
 
+		// Order: the same letter case as typed first ("hel" -> "hello" before "Heller"), then the words
+		// the user picked more often, then the more popular ones (factory words are stored in order of
+		// popularity within each digit sequence), then the shorter ones.
+		final String typedFirst = prefix.substring(0, 1);
 		final String wordsTable = Tables.getWords(language.getId());
 		final String sql =
-			"SELECT word, MAX(f) AS f FROM (" +
-				"SELECT w.word AS word, w.frequency AS f FROM " + wordsTable + " AS w" +
+			"SELECT word, MIN(c) AS c, MAX(f) AS f, MIN(r) AS r FROM (" +
+				"SELECT w.word AS word, CASE WHEN SUBSTR(w.word, 1, 1) = ? THEN 0 ELSE 1 END AS c, w.frequency AS f, w.position - p.`start` AS r" +
+				" FROM " + wordsTable + " AS w" +
 				" JOIN " + Tables.getWordPositions(language.getId()) + " AS p ON w.position >= p.`start` AND w.position <= p.`end`" +
 				" WHERE (p.sequence = ? OR p.sequence BETWEEN ? AND ?)" +
 				" AND (w.word LIKE ? OR w.word LIKE ?)" +
 				" UNION ALL " +
-				"SELECT w.word AS word, w.frequency AS f FROM " + wordsTable + " AS w" +
+				"SELECT w.word AS word, CASE WHEN SUBSTR(w.word, 1, 1) = ? THEN 0 ELSE 1 END AS c, w.frequency AS f, 0 AS r" +
+				" FROM " + wordsTable + " AS w" +
 				" JOIN " + Tables.CUSTOM_WORDS + " AS cw ON w.position = -cw.id" +
 				" WHERE cw.langId = ? AND (cw.sequence = ? OR cw.sequence BETWEEN ? AND ?)" +
 				" AND (w.word LIKE ? OR w.word LIKE ?)" +
-			") GROUP BY word ORDER BY f DESC LIMIT " + Math.max(limit, 1);
+			") GROUP BY word ORDER BY c ASC, f DESC, r ASC, LENGTH(word) ASC LIMIT " + Math.max(limit, 1);
 
 		final String[] args = new String[]{
-			sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike,
-			String.valueOf(language.getId()), sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike
+			typedFirst, sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike,
+			typedFirst, String.valueOf(language.getId()), sequence, sequence + "0", sequence + "999999", lowerLike, capitalizedLike
 		};
 
 		try (Cursor cursor = db.rawQuery(sql, args, cancel)) {
