@@ -54,6 +54,16 @@ abstract public class CommandHandler extends TextEditingHandler {
 	}
 
 
+	// BestT9keyboard: a short message on the keyboard itself; toasts are easy to miss or hidden by the keyboard
+	private final android.os.Handler temporaryStatusHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+	public void showTemporaryStatus(@androidx.annotation.NonNull String text) {
+		temporaryStatusHandler.removeCallbacksAndMessages(null);
+		statusBar.setText(text);
+		temporaryStatusHandler.postDelayed(this::resetStatus, 4000);
+	}
+
+
 	public void resetStatus() {
 		if (mainView.isCommandPaletteShown()) {
 			statusBar.setText(R.string.commands_select_command);

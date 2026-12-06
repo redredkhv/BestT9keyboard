@@ -343,4 +343,5 @@
 	<string name="bt9_suggestions_qwerty">QWERTY</string>
 	<string name="bt9_suggestions_t9">Т9</string>
 	<string name="bt9_suggestions_common">Общие</string>
+	<string name="bt9_add_word_exists_moved_up">«%1$s» уже есть в основном словаре. Теперь будет предлагаться первым.</string>
 </resources>

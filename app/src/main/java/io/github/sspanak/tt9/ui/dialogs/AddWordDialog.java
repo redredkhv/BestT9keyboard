@@ -14,6 +14,7 @@ public class AddWordDialog extends PopupDialog {
 	@NonNull private final Language language;
 	@NonNull private final SettingsStore settings;
 	@Nullable private final String word;
+	@NonNull private final TraditionalT9 tt9;
 
 
 	public AddWordDialog(@NonNull TraditionalT9 tt9, @NonNull Language language, @Nullable String word) {
@@ -26,12 +27,28 @@ public class AddWordDialog extends PopupDialog {
 
 		this.language = language;
 		this.word = word;
+		this.tt9 = tt9;
 	}
 
 	private void onOK() {
 		close();
 		DataStore.put(
-			(result) -> UI.toastLongFromAsync(context, result.toHumanFriendlyString(context)),
+			(result) -> {
+				String message = result.toHumanFriendlyString(context);
+				// BestT9keyboard: a word that is already in the dictionary is moved up, which is what "+" is
+				// usually meant for, and the result is shown on the keyboard, where it is easy to see
+				if (result.statusCode() == io.github.sspanak.tt9.db.entities.AddWordResult.CODE_WORD_EXISTS && word != null) {
+					try {
+						DataStore.makeTopWord(language, word, language.getDigitSequenceForWord(word));
+						message = context.getString(R.string.bt9_add_word_exists_moved_up, word);
+					} catch (Exception ignored) {}
+				}
+				final String text = message;
+				new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+					tt9.showTemporaryStatus(text);
+					UI.toastLong(context, text);
+				});
+			},
 			language,
 			word,
 			settings.getPredictTopWords()

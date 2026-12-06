@@ -42,6 +42,8 @@ The hyphen between letters is not typed: Russian "из-за" is 4-3-3-2. Common 
 3. Press "+".
 4. Switch back to T9.
 
+If the word is already in the dictionary, "+" moves it to the top of the suggestions instead. The result is shown above the keys. "Added words" lists only the words that were not in the dictionary.
+
 ## QWERTY layout
 - **⇧ Shift**: once = one capital letter, twice = Caps Lock (⇪), three times = off.
 - **!#1**: digits and symbols. **1/2 and 2/2** switch the symbol pages. **ABC / АБВ / 한글** go back to letters.
