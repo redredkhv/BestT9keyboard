@@ -38,7 +38,18 @@ jobs:
         BT9_KEYSTORE_BASE64: ${{ secrets.BT9_KEYSTORE_BASE64 }}
       run: |
         if [ -z "$BT9_KEYSTORE_BASE64" ]; then echo "The BT9_KEYSTORE_BASE64 secret is missing"; exit 1; fi
-        echo "$BT9_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bestt9-release.jks"
+        echo "$BT9_KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/bestt9-release.jks"
+
+    # Diagnostics without revealing the secrets: does the key file match the original, and does the password open it?
+    - name: Check the signing key
+      env:
+        BT9_KEYSTORE_PASSWORD: ${{ secrets.BT9_KEYSTORE_PASSWORD }}
+      run: |
+        sum=$(sha256sum "$RUNNER_TEMP/bestt9-release.jks" | cut -c1-64)
+        if [ "$sum" = "8b189edea528ae22792c31351a84465932f35e7f4dbcec9c02106fffcc674d9b" ]; then keyfile="the key file matches the original"; else keyfile="the key file DOES NOT match the original (check BT9_KEYSTORE_BASE64)"; fi
+        pwlen=${#BT9_KEYSTORE_PASSWORD}
+        if keytool -list -keystore "$RUNNER_TEMP/bestt9-release.jks" -storepass "$BT9_KEYSTORE_PASSWORD" -alias bestt9 > /dev/null 2>&1; then pw="the password opens the key"; else pw="the password DOES NOT open the key"; fi
+        echo "::notice title=Signing key check::${keyfile}; password length ${pwlen} (expected 24); ${pw}"
 
     - name: Build the APK
       env:
