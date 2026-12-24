@@ -45,7 +45,14 @@ jobs:
         BT9_KEYSTORE_FILE: ${{ runner.temp }}/bestt9-release.jks
         BT9_KEYSTORE_PASSWORD: ${{ secrets.BT9_KEYSTORE_PASSWORD }}
         BT9_KEY_ALIAS: bestt9
-      run: gradle assembleFullDebug --no-daemon
+      # on failure, the important part of the log goes to the run summary (annotations), readable via the API
+      run: |
+        set -o pipefail
+        if ! gradle assembleFullDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+          msg=$(grep -E -A12 "error:|What went wrong|FAILED|Exception|> Task .* FAILED" "$RUNNER_TEMP/build.log" | head -80 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          echo "::error title=Build failed::${msg}"
+          exit 1
+        fi
 
     - name: Publish on the Releases page
       env:
