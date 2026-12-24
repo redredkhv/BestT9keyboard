@@ -74,7 +74,12 @@ abstract public class ItemProcessCustomWordsAbstract extends ItemClickable {
 					getSuccessMessage(fileName),
 					getSuccessMessage(fileName)
 				);
+				// BestT9keyboard: notifications may be turned off, so the result is also shown right here
+				if (item != null) {
+					item.setSummary(getSuccessMessage(fileName));
+				}
 			}
+			io.github.sspanak.tt9.ui.UI.toastLong(activity, fileName == null ? getFailureTitle() : getSuccessMessage(fileName));
 		});
 	}
 
