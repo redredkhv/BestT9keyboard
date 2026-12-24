@@ -177,9 +177,28 @@ android {
 		vectorDrawables.generatedDensities = []
 	}
 
+	// BestT9keyboard: builds are signed with the project's own key when it is provided (env variables
+	// BT9_KEYSTORE_FILE, BT9_KEYSTORE_PASSWORD, BT9_KEY_ALIAS), so every build can update the
+	// installed app no matter where it was built. The key itself is never stored in the repository.
+	def bt9KeystoreFile = System.getenv("BT9_KEYSTORE_FILE")
+	def bt9Signing = bt9KeystoreFile != null && file(bt9KeystoreFile).exists()
+	signingConfigs {
+		if (bt9Signing) {
+			bestt9 {
+				storeFile = file(bt9KeystoreFile)
+				storePassword = System.getenv("BT9_KEYSTORE_PASSWORD")
+				keyAlias = System.getenv("BT9_KEY_ALIAS") ?: "bestt9"
+				keyPassword = System.getenv("BT9_KEYSTORE_PASSWORD")
+			}
+		}
+	}
+
 	buildTypes {
 		debug {
 			buildConfigField 'String', 'VERSION_FULL', "\"${getVersionString('debug')}\""
+			if (bt9Signing) {
+				signingConfig = signingConfigs.bestt9
+			}
 		}
 		release {
 			buildConfigField 'String', 'VERSION_FULL', "\"${getVersionString('release')}\""

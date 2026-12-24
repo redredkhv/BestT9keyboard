@@ -42,3 +42,6 @@ t9build.properties
 proguard/
 *.sublime-project
 *.sublime-workspace
+# BestT9keyboard: signing keys never go to the repository
+*.jks
+*.keystore
