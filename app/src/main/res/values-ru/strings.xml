@@ -129,7 +129,7 @@
 	<string name="setup_default_keyboard">Выберите клавиатуру по умолчанию</string>
 	<string name="setup_tt9_on">%1$s активен</string>
 	<string name="setup_tt9_off">%1$s отключен</string>
-	<string name="setup_click_here_to_enable">Нажмите здесь, чтобы включить TT9 в настройках Android.</string>
+	<string name="setup_click_here_to_enable">Нажмите здесь, чтобы включить BestT9 в настройках Android.</string>
 	<string name="setup_spell_checker">Системная проверка орфографии</string>
 	<string name="setup_spell_checker_on">Системная проверка орфографии подчёркивает текст красным и может мешать добавлению новых слов. Нажмите, чтобы отключить.</string>
 	<string name="setup_spell_checker_off">Отключена</string>
