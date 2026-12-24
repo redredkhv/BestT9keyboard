@@ -43,6 +43,12 @@ public class CmdNextInputMode implements Command {
 
 		InputMode inputMode = tt9.getInputMode();
 
+		// BestT9keyboard: the mode key while editing a word ends the editing and stays in T9
+		if (tt9.finishRecomposing(false)) {
+			tt9.forceShowWindow();
+			return true;
+		}
+
 		tt9.getSuggestionOps().scheduleDelayedAccept(inputMode.getAutoAcceptTimeout()); // restart the timer
 		final int nextModeId = getNextInputMode(tt9);
 		if (nextModeId != inputMode.getId()) {

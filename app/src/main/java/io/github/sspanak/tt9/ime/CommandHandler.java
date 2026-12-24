@@ -181,6 +181,30 @@ abstract public class CommandHandler extends TextEditingHandler {
 		wordEditReturnMode = -1;
 	}
 
+	/**
+	 * Finishes the letter-by-letter editing of a word (holding "+"): keeps the word as shown, returns to
+	 * the mode used before (T9) and, when "save" is true, saves the word to the dictionary.
+	 */
+	public boolean finishRecomposing(boolean save) {
+		if (!InputModeKind.isRecomposing(mInputMode)) {
+			return false;
+		}
+
+		suggestionOps.cancelDelayedAccept();
+		suggestionOps.set(null);
+		textField.finishComposingText();
+		mInputMode.reset(); // its finish listener returns to the previous mode
+		if (InputModeKind.isRecomposing(mInputMode)) {
+			setInputMode(InputMode.MODE_PREDICTIVE); // no listener: go back to T9 anyway
+		}
+
+		if (save) {
+			learnEditedWord();
+		}
+		return true;
+	}
+
+
 	/** Saves the word at the cursor to the dictionary; if it is already there, moves it up. */
 	protected void learnEditedWord() {
 		final io.github.sspanak.tt9.languages.Language language = mLanguage;

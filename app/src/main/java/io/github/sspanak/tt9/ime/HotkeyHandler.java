@@ -66,6 +66,11 @@ public abstract class HotkeyHandler extends CommandHandler {
 			finishWordEdit();
 		}
 
+		// BestT9keyboard: space while editing a word letter by letter saves it, then types a space in T9
+		if (key == 0 && !hold && InputModeKind.isRecomposing(mInputMode)) {
+			finishRecomposing(true);
+		}
+
 		if (hold && onHotkey(-Key.numberToCode(settings, key), false, false)) {
 			return true;
 		}
@@ -108,10 +113,7 @@ public abstract class HotkeyHandler extends CommandHandler {
 		}
 
 		// BestT9keyboard: OK after the last letter of an edited word finishes the edit and saves the word
-		if (InputModeKind.isRecomposing(mInputMode)) {
-			textField.finishComposingText();
-			mInputMode.reset(); // returns to the previous mode
-			learnEditedWord();
+		if (finishRecomposing(true)) {
 			return true;
 		}
 

@@ -42,9 +42,13 @@ ext.getVersionName = { ->
 	return generateVersionName()
 }
 
+// BestT9keyboard: builds are numbered from the commit where the project branched off Traditional T9,
+// so the number does not depend on how much of the history a clone has.
+ext.BT9_FORK_BASE = "eba09afba2a3a5bdf427dab31ca60c2c120df7d4"
+
 ext.getVersionCode = { ->
-	String commitsCount = execThing("git rev-list --count HEAD")
-	return Integer.valueOf(commitsCount)
+	String commitsCount = execThing("git rev-list --count ${BT9_FORK_BASE}..HEAD")
+	return Integer.valueOf(commitsCount) + 1
 }
 
 ext.getDebugVersion = { ->

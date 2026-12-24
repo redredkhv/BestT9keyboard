@@ -41,7 +41,7 @@ public class CmdEditWord implements Command {
 
 		final int previousMode = tt9.getInputMode().getId();
 		if (previousMode == InputMode.MODE_RECOMPOSING) {
-			Logger.d(getClass().getSimpleName(), "Already in recomposing mode. Nothing to do.");
+			tt9.finishRecomposing(true); // BestT9keyboard: "+" while editing = add the word, back to T9
 			return true;
 		}
 
