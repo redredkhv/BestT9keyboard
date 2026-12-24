@@ -25,8 +25,13 @@ jobs:
         distribution: temurin
         java-version: 21
 
+    # Gradle comes straight from gradle.org (same version as in gradle-wrapper.properties), so the
+    # wrapper JAR inherited from Traditional T9 is not executed. Its checksum is not in GitHub's list.
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: "9.8.0"
+        validate-wrappers: false
 
     - name: Restore the signing key
       env:
@@ -40,7 +45,7 @@ jobs:
         BT9_KEYSTORE_FILE: ${{ runner.temp }}/bestt9-release.jks
         BT9_KEYSTORE_PASSWORD: ${{ secrets.BT9_KEYSTORE_PASSWORD }}
         BT9_KEY_ALIAS: bestt9
-      run: ./gradlew assembleFullDebug --no-daemon
+      run: gradle assembleFullDebug --no-daemon
 
     - name: Publish on the Releases page
       env:
